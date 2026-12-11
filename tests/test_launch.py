@@ -98,6 +98,14 @@ class EndToEnd(unittest.TestCase):
                             self.fail("server did not start: " + (proc.stdout.read() if proc.poll() is not None else ""))
                         time.sleep(0.5)
 
+                # Railway healthcheck: /health answers 200 without the key, and reveals nothing.
+                with urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=5) as r:
+                    self.assertEqual(r.status, 200)
+                    self.assertEqual(r.read(), b'{"status":"ok"}')
+                with self.assertRaises(urllib.error.HTTPError) as denied:
+                    urllib.request.urlopen(f"http://127.0.0.1:{port}/healthz", timeout=5)
+                self.assertEqual(denied.exception.code, 401, "only /health is public")
+
                 stats1 = asyncio.run(mcp_call(url, "secret-key", "graph_stats", {}))
                 hit = asyncio.run(mcp_call(url, "secret-key", "query_graph", {"question": "handle_order"}))
                 self.assertIn("handle_order", hit)

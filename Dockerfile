@@ -10,7 +10,7 @@ ARG GRAPHIFY_VERSION=0.9.97
 RUN pip install --no-cache-dir "graphifyy[mcp]==${GRAPHIFY_VERSION}"
 
 WORKDIR /app
-COPY launch.py ./
+COPY launch.py serve_with_health.py ./
 
 ENV PYTHONUNBUFFERED=1 \
     DATA_DIR=/data \

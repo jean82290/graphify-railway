@@ -19,7 +19,8 @@ Claude Code / Cursor / Codex ──HTTPS + API key──▶ /mcp  ◀── grap
 1. On start, the service clones `REPO_URL` (public, or private with `GIT_TOKEN`) onto a Railway volume.
 2. It builds the graph with `graphify extract --code-only`: tree-sitter AST, fully offline.
 3. It starts `graphify.serve` over Streamable HTTP on `/mcp`. Every request needs `Authorization: Bearer <GRAPHIFY_API_KEY>`.
-4. Every `REFRESH_MINUTES` it pulls the repository. If the commit changed, it rebuilds and swaps `graph.json` atomically; the server reloads it on the next request, so connected clients keep working.
+4. `GET /health` answers `{"status":"ok"}` without the key, for Railway healthchecks. It returns no data; every other path still needs the key.
+5. Every `REFRESH_MINUTES` it pulls the repository. If the commit changed, it rebuilds and swaps `graph.json` atomically; the server reloads it on the next request, so connected clients keep working.
 
 ## Setup
 

@@ -124,9 +124,10 @@ def build_graph(cfg: Config) -> str:
 def start_server(cfg: Config) -> subprocess.Popen:
     # The API key goes through the environment, not the command line, so it does not show up in `ps`.
     env = {**os.environ, "GRAPHIFY_API_KEY": cfg.api_key}
+    # serve_with_health.py runs the Graphify HTTP app and adds a public /health route for Railway healthchecks.
+    env["PORT"] = str(cfg.port)
     return subprocess.Popen(
-        [sys.executable, "-m", "graphify.serve", str(cfg.graph_path),
-         "--transport", "http", "--host", "0.0.0.0", "--port", str(cfg.port)],
+        [sys.executable, str(Path(__file__).with_name("serve_with_health.py")), str(cfg.graph_path)],
         env=env,
     )
 
@@ -170,7 +171,7 @@ def main() -> int:
             return 1
 
     server = start_server(cfg)
-    log(f"MCP server listening on port {cfg.port}, endpoint /mcp (Authorization: Bearer <GRAPHIFY_API_KEY>)")
+    log(f"MCP server listening on port {cfg.port}, endpoint /mcp (Authorization: Bearer <GRAPHIFY_API_KEY>), healthcheck /health")
 
     stop = threading.Event()
     if cfg.refresh_seconds > 0:
